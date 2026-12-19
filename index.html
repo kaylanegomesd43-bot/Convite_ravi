@@ -1,0 +1,67 @@
+from PIL import Image, ImageDraw, ImageFont
+from pathlib import Path
+
+photo_path = Path("/mnt/data/user-jANgEZQzwIZ2IwFu7F1ZZ0yg/f8b817c2f7f6400691f11da09ef18482/mnt/data/212916.png")
+photo = Image.open(photo_path).convert("RGBA")
+
+W, H = 900, 1900
+canvas = Image.new("RGB", (W, H), "#fff8e8")
+d = ImageDraw.Draw(canvas)
+
+def font(size, bold=False):
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
+    ]
+    for p in candidates:
+        if Path(p).exists():
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+# Outer rounded frame and leafy-green header
+d.rounded_rectangle((18, 18, W-18, H-18), radius=46, fill="#fff8e8", outline="#83b94d", width=12)
+d.rounded_rectangle((28, 28, W-28, 660), radius=38, fill="#c9e99a")
+d.text((W//2, 75), "UMA AVENTURA DINO BABY", font=font(30, True), fill="#28652c", anchor="mm")
+d.text((W//2, 160), "Ravi", font=font(100, True), fill="#28712c", stroke_width=3, stroke_fill="white", anchor="mm")
+d.text((W//2, 255), "FAZ 2 ANOS!", font=font(62, True), fill="#5a351b", stroke_width=2, stroke_fill="white", anchor="mm")
+
+# Fit Ravi's actual cutout into a white rounded photo panel
+max_w, max_h = 520, 500
+photo.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
+px = (W-photo.width)//2
+py = 315
+panel = Image.new("RGB", (560, 530), "white")
+panel.paste(photo, ((560-photo.width)//2, (530-photo.height)//2), photo)
+mask = Image.new("L", panel.size, 0)
+ImageDraw.Draw(mask).rounded_rectangle((0,0,559,529), radius=28, fill=255)
+canvas.paste(panel, (170, py), mask)
+d.rounded_rectangle((168, py-2, 732, py+532), radius=30, outline="white", width=10)
+
+# Invitation copy
+d.text((W//2, 900), "Você é nosso convidado especial! 🦖", font=font(39, True), fill="#5b361c", anchor="mm")
+d.text((W//2, 960), "Venha comemorar essa aventura com a gente.", font=font(27), fill="#49301d", anchor="mm")
+d.text((W//2, 1005), "Sua presença vai deixar o dia do Ravi ainda mais especial!", font=font(23), fill="#49301d", anchor="mm")
+
+# Date and time cards
+for x0, x1 in [(55, 435), (465, 845)]:
+    d.rounded_rectangle((x0, 1080, x1, 1285), radius=28, fill="#ffe3a0", outline="#d69a42", width=6)
+d.text((245, 1130), "DATA", font=font(30, True), fill="#75451f", anchor="mm")
+d.text((245, 1190), "04/02/2027", font=font(39, True), fill="#286c2d", anchor="mm")
+d.text((245, 1240), "Quinta-feira", font=font(25, True), fill="#75451f", anchor="mm")
+d.text((655, 1130), "HORÁRIO", font=font(30, True), fill="#75451f", anchor="mm")
+d.text((655, 1200), "19h30", font=font(52, True), fill="#286c2d", anchor="mm")
+d.text((W//2, 1340), "Toque nos botões para abrir:", font=font(25, True), fill="#49301d", anchor="mm")
+
+# Visual-only representations of the clickable actions in the HTML
+d.rounded_rectangle((65, 1380, 835, 1485), radius=28, fill="#347d37")
+d.text((W//2, 1432), "📍  VER LOCALIZAÇÃO", font=font(35, True), fill="white", anchor="mm")
+d.rounded_rectangle((65, 1510, 835, 1625), radius=28, fill="#18a85b")
+d.text((W//2, 1568), "💚  CONFIRMAR PELO WHATSAPP", font=font(30, True), fill="white", anchor="mm")
+
+d.rounded_rectangle((65, 1650, 835, 1800), radius=26, fill="#f8dfaa", outline="#c78c3c", width=5)
+d.text((W//2, 1685), "🎁  SUGESTÕES DE PRESENTE", font=font(28, True), fill="#633c1c", anchor="mm")
+d.text((W//2, 1750), "Brinquedos  •  Roupa tamanho 3  •  Sapatinho 23/24", font=font(22, True), fill="#49301d", anchor="mm")
+
+preview = Path("/mnt/data/convite_ravi_preview.png")
+canvas.save(preview, optimize=True)
+print(f"Prévia criada: {preview}")
